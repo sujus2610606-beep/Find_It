@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#193b67">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="FIND IT">
+  <meta name="description" content="우리 학교 분실물 찾기">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <title>FIND IT - 우리 학교 분실물 찾기</title>
+  <style>
+    :root{--navy:#193b67;--blue:#2d73b9;--bg:#f5f8fc;--ink:#203248;--muted:#718096;--line:#e5ebf2}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    header{padding:18px 20px 14px;display:flex;justify-content:space-between;align-items:center;background:#fff;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
+    .logo{font-weight:900;font-size:25px;letter-spacing:1px;color:var(--navy)}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+    .badge{background:#e7f0ff;color:#245a9b;border-radius:20px;padding:7px 11px;font-size:11px;font-weight:800}
+    main{padding:18px 16px 96px;max-width:680px;margin:auto}.hero{background:var(--navy);color:white;padding:23px;border-radius:22px;margin-bottom:22px}
+    .hero h1{font-size:27px;line-height:1.3;margin:0 0 9px}.hero p{font-size:13px;line-height:1.6;color:#dceafa}
+    button{border:0;border-radius:12px;padding:13px 15px;font-size:14px;font-weight:800;background:var(--blue);color:white;cursor:pointer}
+    .hero button{background:white;color:var(--navy);margin-top:8px}.section{font-size:17px;font-weight:900;margin:20px 0 11px}
+    .card{background:white;border:1px solid var(--line);border-radius:15px;padding:13px;margin:9px 0;display:flex;gap:12px;align-items:center}
+    .thumb{width:62px;height:62px;border-radius:12px;background:#edf2f8;display:grid;place-items:center;font-size:26px;overflow:hidden;flex:none}
+    .thumb img{width:100%;height:100%;object-fit:cover}.itemname{font-weight:850;margin-bottom:5px}.muted{font-size:12px;color:var(--muted);line-height:1.5}
+    input,textarea,select{width:100%;padding:13px;border:1px solid #dfe6ee;border-radius:12px;background:white;font:inherit;margin:6px 0 13px;color:var(--ink)}
+    label{font-size:13px;font-weight:800;display:block;margin-top:8px}.full{width:100%;margin:8px 0}
+    .tabs{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:3}
+    .tab{flex:1;background:transparent;color:#91a0b1;padding:5px 2px;font-size:11px}.tab strong{display:block;font-size:20px;margin-bottom:3px}.tab.active{color:#245f9c}
+    .hidden{display:none!important}.notice{background:#edf4fc;border-radius:14px;padding:14px;margin:16px 0;font-size:12px;line-height:1.6;color:#47627e}
+    .chips{display:flex;gap:7px;flex-wrap:wrap}.chip{background:white;color:#60758b;border:1px solid var(--line);padding:8px 12px;border-radius:18px}.chip.on{background:#e6f0fc;color:#245a91;border-color:#6b9bcb}
+    .empty{text-align:center;color:var(--muted);padding:35px 0}.chatmsg{max-width:82%;padding:11px 13px;border-radius:14px;margin:8px 0;background:white;border:1px solid var(--line);font-size:14px}.mine{margin-left:auto;background:#2d73b9;color:white;border:0}
+    .row{display:flex;gap:8px;align-items:center}.row input{flex:1}.small{font-size:11px;color:#8a97a6;line-height:1.5}
+    .detail{white-space:pre-wrap;font-size:14px;line-height:1.6;margin:15px 0}
+    dialog{border:0;border-radius:22px;width:min(92%,520px);padding:22px;color:var(--ink)}dialog::backdrop{background:#0a192877}
+  </style>
+</head>
+<body>
+<header><div><div class="logo">FIND IT</div><div class="sub">우리 학교 분실물 찾기</div></div><span class="badge">학교 전용</span></header>
+<main>
+  <section id="home">
+    <div class="hero"><h1>잃어버린 물건,<br>함께 찾아봐요.</h1><p>주운 물건은 등록하고, 잃어버린 물건은 검색해 보세요.</p><button onclick="show('find')">분실물 찾아보기 →</button></div>
+    <div class="section">최근 등록된 분실물</div><div id="recent"></div>
+    <div class="notice">안전 안내: 신분증·귀중품은 공개 게시 대신 담당 선생님께 전달하세요. 사진에 얼굴이나 개인정보가 나오지 않도록 해주세요.</div>
+  </section>
+  <section id="find" class="hidden">
+    <div class="section">분실물 찾기</div><div class="muted">물품 이름이나 발견 장소를 검색해 보세요.</div>
+    <input id="search" placeholder="예: 필통, 우산, 2층" oninput="renderItems()"><div id="results"></div>
+  </section>
+  <section id="add" class="hidden">
+    <div class="section">분실물 등록</div><div class="muted">주운 물건의 사진과 발견 장소를 입력해 주세요.</div>
+    <label>물건 사진</label><input id="photo" type="file" accept="image/*" capture="environment">
+    <label>물품 이름 *</label><input id="name" placeholder="예: 검정색 필통">
+    <label>발견 장소 *</label><input id="place" placeholder="예: 본관 2층 복도">
+    <label>분류</label><select id="category"><option>학용품</option><option>의류</option><option>전자기기</option><option>기타</option></select>
+    <label>추가 설명 (선택)</label><textarea id="detail" rows="3" placeholder="색상이나 특징을 적어 주세요."></textarea>
+    <button class="full" onclick="addItem()">분실물 등록하기</button>
+    <div class="small">※ 이름, 학번, 연락처 등 개인정보는 게시글에 적지 마세요.</div>
+  </section>
+  <section id="chat" class="hidden">
+    <div class="section">채팅</div><div class="muted">선택한 분실물의 등록자와 나누는 대화 예시입니다.</div>
+    <div class="notice">현재 버전의 채팅은 이 기기에만 저장되는 시연 기능입니다. 실제 학생 간 실시간 채팅은 안전한 서버와 계정 인증을 연결한 뒤 제공해야 합니다.</div>
+    <div id="messages"><div class="chatmsg">안녕하세요! 어떤 물건을 찾으시나요?</div></div>
+    <div class="row"><input id="message" placeholder="메시지를 입력하세요"><button onclick="sendMessage()">전송</button></div>
+  </section>
+  <section id="me" class="hidden">
+    <div class="section">내 정보</div><div class="card"><div class="thumb">👤</div><div><div class="itemname">학생 사용자</div><div class="muted">학교 계정 로그인 연결 전 미리보기</div></div></div>
+    <div class="notice">학교 계정 인증은 학교에서 허용한 공식 로그인 방식 확인 후 연결해야 합니다. 지금은 별도 회원가입이나 실제 계정 연동이 되지 않습니다.</div>
+  </section>
+</main>
+<nav class="tabs">
+  <button class="tab active" data-tab="home" onclick="show('home')"><strong>⌂</strong>홈</button>
+  <button class="tab" data-tab="add" onclick="show('add')"><strong>＋</strong>등록</button>
+  <button class="tab" data-tab="find" onclick="show('find')"><strong>⌕</strong>찾기</button>
+  <button class="tab" data-tab="chat" onclick="show('chat')"><strong>☏</strong>채팅</button>
+  <button class="tab" data-tab="me" onclick="show('me')"><strong>○</strong>내 정보</button>
+</nav>
+<dialog id="itemDialog"><button style="float:right" onclick="itemDialog.close()">닫기 ✕</button><div id="dialogBody" style="clear:both;padding-top:12px"></div><button class="full" onclick="itemDialog.close();show('chat')">등록자에게 채팅하기</button></dialog>
+<script>
+const seed=[
+{id:'a1',name:'검정색 필통',place:'2층 복도',category:'학용품',detail:'검정색 지퍼 필통입니다.',date:'예시',image:''},
+{id:'a2',name:'투명 우산',place:'1층 현관',category:'기타',detail:'손잡이가 흰색인 투명 우산입니다.',date:'예시',image:''},
+{id:'a3',name:'무선 이어폰 케이스',place:'3층 교실 앞',category:'전자기기',detail:'흰색 케이스입니다.',date:'예시',image:''}
+];
+let items=JSON.parse(localStorage.getItem('findit-items')||'null')||seed;
+function save(){localStorage.setItem('findit-items',JSON.stringify(items))}
+function show(tab){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='home')renderRecent();if(tab==='find')renderItems();window.scrollTo(0,0)}
+function card(x){return `<article class="card" onclick="openItem('${x.id}')"><div class="thumb">${x.image?`<img src="${x.image}">`:'📦'}</div><div style="flex:1;min-width:0"><div class="itemname">${esc(x.name)}</div><div class="muted">📍 ${esc(x.place)}</div><div class="muted">${esc(x.category)} · ${esc(x.date)}</div></div><span style="color:#aab5c2;font-size:24px">›</span></article>`}
+function renderRecent(){recent.innerHTML=items.slice(0,3).map(card).join('')||'<div class="empty">등록된 물건이 없습니다.</div>'}
+function renderItems(){let q=(search.value||'').trim().toLowerCase();let arr=items.filter(x=>(x.name+' '+x.place+' '+x.category).toLowerCase().includes(q));results.innerHTML=arr.map(card).join('')||'<div class="empty">검색 결과가 없어요.</div>'}
+function addItem(){let n=name.value.trim(),p=place.value.trim();if(!n||!p){alert('물품 이름과 발견 장소를 입력해 주세요.');return}
+let file=photo.files[0];const finish=(img='')=>{items.unshift({id:String(Date.now()),name:n,place:p,category:category.value,detail:detail.value.trim(),image:img,date:'방금 전'});save();name.value='';place.value='';detail.value='';photo.value='';show('find');alert('분실물이 등록되었어요.')};
+if(file){let r=new FileReader();r.onload=()=>finish(r.result);r.readAsDataURL(file)}else finish()}
+function openItem(id){let x=items.find(a=>a.id===id);if(!x)return;dialogBody.innerHTML=`${x.image?`<img src="${x.image}" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px">`:''}<h2>${esc(x.name)}</h2><p class="muted">📍 발견 장소: ${esc(x.place)}<br>${esc(x.category)} · ${esc(x.date)}</p><p class="detail">${esc(x.detail||'추가 설명이 없습니다.')}</p>`;itemDialog.showModal()}
+function sendMessage(){let v=message.value.trim();if(!v)return;let d=document.createElement('div');d.className='chatmsg mine';d.textContent=v;messages.appendChild(d);message.value='';d.scrollIntoView({block:'nearest'})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderRecent();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
